@@ -7,6 +7,17 @@ then help run the sprint: they assign stories to team members, email developers 
 issues and comments (with reminders, and their email replies go back to Jira as comments),
 and email a daily sprint report.
 
+## Live demo
+
+**Open the app:** https://productpilot-ai-wjs3.onrender.com
+
+**Password:** `ProductPilot1`
+
+To see a finished example, paste this PRD ID in the sidebar, press Enter and open the **PRD** page:
+`6b2265a3aa8afdb210842f46`
+
+> The app runs on a free server and sleeps when nobody uses it, so the first load can take a minute or more.
+> Developer emails and the sprint report email work only when the backend runs on your own PC.
 ---
 
 ## Problem statement
