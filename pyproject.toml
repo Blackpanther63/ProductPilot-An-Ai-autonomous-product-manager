@@ -1,0 +1,16 @@
+[project]
+name = "pm-automation"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.143.0",
+    "groq>=0.15.0",
+    "langchain-core>=1.7.6",
+    "mongoengine>=0.29.3",
+    "openai>=3.66.0",
+    "python-dotenv>=1.2.4",
+    "reportlab>=5.1.0",
+    "requests>=2.34.2",
+    "streamlit>=1.68.0",
+    "uvicorn[standard]>=0.54.0",
+]

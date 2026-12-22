@@ -1,0 +1,55 @@
+# ---------- Secrets (never commit) ----------
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# ---------- Python virtual environments ----------
+.venv/
+venv/
+env/
+ENV/
+.venv_pip_backup/
+
+# ---------- Python cache / build ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- Generated output ----------
+*.pdf
+generated_prds/
+demo_artifacts/
+*.log
+
+# ---------- Archives (zips of the project often contain .env/.venv) ----------
+*.zip
+*.rar
+*.7z
+
+# ---------- Editors / OS ----------
+.idea/
+.vscode/*
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+tempCodeRunnerFile.py
+
+# ---------- Local scratch scripts ----------
+run_prd.py
+run_demo.py
+test_groq.py
+
+# Keep uv.lock committed (same package versions for every teammate).
