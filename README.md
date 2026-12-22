@@ -7,19 +7,171 @@ then help run the sprint: they assign stories to team members, email developers 
 issues and comments (with reminders, and their email replies go back to Jira as comments),
 and email a daily sprint report.
 
-Built as a Sabudh Foundation internship project.
-Mentors: Pulkit Komal, Apoorav Mittal.
-Team: Mehul Sharma, Harjeet Singh, Amar Das, Suraj.
+---
+
+## Problem statement
+
+Before a software team can start building, someone has to turn a rough idea into a clear plan. This is usually done by hand:
+
+- A product manager writes the requirements document (PRD), which takes a lot of time.
+- The team discusses which technologies to use.
+- The requirements are split into small tasks and typed into Jira one by one.
+- During the sprint, someone has to assign the work, follow up on unanswered comments and report progress.
+
+This work is slow and repetitive, and details are easily missed between the document, Jira and the team.
+
+**Our solution:** ProductPilot does this work with AI. The user describes the problem in a few lines. ProductPilot
+writes the PRD, suggests a tech stack for the team to approve, creates the user stories and sets up the Jira project
+and sprint. It then assigns the work, emails developers and sends a sprint report. The team still makes the important
+decisions, such as approving the tech stack.
 
 ---
 
-## Demo video
+## About this project
 
-[![Watch the ProductPilot demo video](images/00-video-cover.jpg)](ProductPilot_launch_film.mp4)
+This is an **internship project** built at the **Sabudh Foundation**.
 
-**Click the picture to watch the video (1 min 35 s).** It shows the complete flow: writing a problem statement, the AI
-creating the PRD, tech stack and stories, the sprint in Jira, the emails developers receive, and the daily sprint report.
+- **Mentors:** Pulkit Komal, Apoorav Mittal
+- **Team:** Mehul Sharma, Harjeet Singh, Amar Das, Suraj
+
+### My role: Amar Das (GenAI and AI agents)
+
+I worked on the GenAI part, which creates the plan, and on the AI agents, which help the team during the sprint.
+
+**GenAI (from problem statement to user stories)**
+
+- **PRD generation:** prompts and output structure that turn a short problem statement into a full PRD with functional and non-functional requirements.
+- **Tech stack suggestion:** the AI proposes a technology for each part of the product and plans the stack again when the team rejects something.
+- **User story generation:** breaks each requirement into small stories, checks the AI output and retries if it is not valid.
+- **LLM integration:** connects the app to the Groq LLM and handles its free-tier rate limits.
+
+**AI agents (during the sprint)**
+
+- **AI assignment agent:** suggests a developer for each story based on skills and free capacity, and assigns it in Jira.
+- **Developer email notifications:** emails the assigned developer about new issues and comments, and sends a reminder if there is no response.
+- **Email replies to Jira:** posts a developer's email reply in Jira as a reply to the original comment.
+- **AI sprint report:** checks sprint progress, finds risks and emails the team what to do next.
+
+---
+
+## Demo videos
+
+### 1. Product film (1 min 35 s)
+
+https://github.com/user-attachments/assets/74544291-fca5-4721-a041-003cee6e0f55
+
+A short film of the complete flow: writing a problem statement, the AI creating the PRD, tech stack and stories,
+the sprint in Jira, the emails developers receive, and the daily sprint report.
+
+### 2. Feature tour with voiceover (2 min 39 s)
+
+https://github.com/user-attachments/assets/ec2f09a6-7e68-4d1c-ac48-8a806d17676e
+
+A longer tour that explains the features one by one: PRD, PDF export, tech stack review, stories, Jira project,
+sprint, AI assignment and sprint report.
+
+> **Note:** this tour shows an earlier version. Part 08 (AI comment replies inside the app) has since been replaced by
+> developer email notifications: developers get an email and their reply is posted in Jira.
+
 For a written explanation of each step, see the walkthrough below.
+
+---
+
+## How it works
+
+### Complete system
+
+You describe the problem once. The blue steps are done by AI, the yellow step is decided by your team, and the
+green steps happen in Jira.
+
+```mermaid
+flowchart TD
+    A["Problem statement<br/>entered in the Streamlit app"] --> B["AI writes the PRD<br/>(Groq LLM)"]
+    B --> C["New Jira project and board<br/>one Epic per functional requirement"]
+    C --> D["AI suggests a tech stack"]
+    D --> E{"Does the team<br/>approve every part?"}
+    E -- "No, with a reason" --> D
+    E -- "Yes" --> F["AI writes the user stories"]
+    F --> G["Stories created in Jira<br/>under their Epics"]
+    G --> H["Sprint 1 created and started"]
+    G --> I["AI agent assigns each story<br/>to a developer"]
+    H --> J["AI agents support the team<br/>emails, reminders, sprint report"]
+    I --> J
+
+    classDef ai fill:#dbeafe,stroke:#2563eb,color:#111827
+    classDef team fill:#fef3c7,stroke:#d97706,color:#111827
+    classDef jira fill:#dcfce7,stroke:#16a34a,color:#111827
+    class B,D,F,I,J ai
+    class A,E team
+    class C,G,H jira
+```
+
+The PRD, tech stack, stories and reports are also saved in MongoDB, so an older product can be opened again.
+
+### How the parts are connected
+
+```mermaid
+flowchart LR
+    U["User"] --> S["Streamlit app<br/>(frontend)"]
+    S <--> F["FastAPI<br/>(backend and AI agents)"]
+    F <--> M[("MongoDB Atlas<br/>saved data")]
+    F <--> G["Groq LLM<br/>AI text and decisions"]
+    F <--> J["Jira Cloud<br/>projects, stories, comments"]
+    F <--> E["Gmail<br/>sends emails, reads replies"]
+    E <--> D["Developers"]
+    J <--> D
+```
+
+### How the AI agents work
+
+**1. Assignment agent: who should do which story?**
+
+```mermaid
+flowchart TD
+    A["New user stories"] --> C["Groq LLM compares each story<br/>with the skills of the team"]
+    B["Team page<br/>skills and capacity"] --> C
+    C --> D["Best matching people<br/>for each story"]
+    D --> E{"Does the best match<br/>have free capacity?"}
+    E -- "Yes" --> F["Give the story to this person"]
+    E -- "No" --> G["Try the next best person"]
+    G --> F
+    F --> H["Assign the story in Jira<br/>and save the reason"]
+```
+
+**2. Notification agent: keep developers informed**
+
+```mermaid
+flowchart TD
+    A["Check Jira every 2 minutes"] --> B{"New issue or<br/>new comment?"}
+    B -- "No" --> A
+    B -- "Yes" --> C["Email the assigned developer"]
+    C --> D{"Response within<br/>24 hours?"}
+    D -- "No" --> E["Send a reminder<br/>(at most 2)"]
+    E --> D
+    D -- "Replied by email" --> F["Post the reply in Jira<br/>under the original comment"]
+    D -- "Answered in Jira or<br/>changed the status" --> G["Done, no reminder"]
+    F --> G
+```
+
+This agent follows fixed rules and does not use the LLM, so it never writes an answer on behalf of a developer.
+
+**3. Sprint report agent: is the sprint on track?**
+
+```mermaid
+flowchart TD
+    A["Read the active sprint from Jira"] --> B["Compare finished work<br/>with the plan for today"]
+    B --> C["Find problems: stuck stories, too much work<br/>for one person, unanswered questions"]
+    C --> D["Groq LLM writes a short summary<br/>and what to do today"]
+    D --> E["Email the report to the team"]
+```
+
+### Good to know
+
+Every PRD gets its own company-managed Jira project (key from the title, e.g.
+"Library Book Reservation App" becomes `LBRA`), so each project's board opens normally in Jira.
+All Jira issues are also labelled `prd-<prd_id>`.
+
+A PRD and its full report can be downloaded as PDF.
 
 ---
 
@@ -188,44 +340,6 @@ The report tells the team how the sprint is going without opening Jira.
 
 To receive it every day, set `SPRINT_REPORT_DAILY_TIME` in `.env`, for example `09:00`. It goes to every team member
 who has an email on the Team page.
-
----
-
-## How it works
-
-```
-Problem statement
-      |
-      v
-1. PRD generation (Groq LLM) ---------> saved in MongoDB
-      |                                 new Jira project + board, one Epic per Functional Requirement
-      v
-2. Tech stack proposal (Groq)
-      |   team approves / rejects each component
-      |   a rejection comment is treated as a team constraint and the whole stack is regenerated
-      v
-3. User stories (Groq) ----------------> saved in MongoDB
-      |                                 created in Jira under their Epic
-      |                                 (stories that touch several FRs go to a TECH-NFR Epic)
-      v
-4. Sprint ------------------------------> Sprint 1 on the project's board (auto or one click)
-      |
-      v
-5. AI agents
-   - Assignment agent: ranks team members per story by skills and capacity, assigns in Jira
-   - Developer email notifications (background, every 2 min):
-       new issue assigned -> email the developer (many at once -> one summary email)
-       new comment on their issue -> email the developer
-       no response in NOTIFY_REMINDER_HOURS -> reminder email (max 2)
-       developer replies to the email -> reply is posted on the Jira issue as a threaded comment
-   - Sprint report: progress vs. plan, risks, open questions, emailed to the team
-```
-
-Every PRD gets its own company-managed Jira project (key from the title, e.g.
-"Library Book Reservation App" becomes `LBRA`), so each project's board opens normally in Jira.
-All Jira issues are also labelled `prd-<prd_id>`.
-
-A PRD and its full report can be downloaded as PDF.
 
 ---
 
