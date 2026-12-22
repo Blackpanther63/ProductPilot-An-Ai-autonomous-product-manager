@@ -13,6 +13,184 @@ Team: Mehul Sharma, Harjeet Singh, Amar Das, Suraj.
 
 ---
 
+## Demo video
+
+[![Watch the ProductPilot demo video](images/00-video-cover.jpg)](ProductPilot_launch_film.mp4)
+
+**Click the picture to watch the video (1 min 35 s).** It shows the complete flow: writing a problem statement, the AI
+creating the PRD, tech stack and stories, the sprint in Jira, the emails developers receive, and the daily sprint report.
+For a written explanation of each step, see the walkthrough below.
+
+---
+
+## Screenshots: step-by-step walkthrough
+
+This walkthrough follows one example product, the **Campus Event Registration App**, from a short
+problem description to a running Jira sprint. Follow the same steps for your own product.
+
+**New to these words?**
+
+| Word | Meaning |
+|---|---|
+| PRD | Product Requirements Document: what the product must do, and for whom |
+| FR / NFR | Functional Requirement (a feature) / Non-Functional Requirement (a quality, such as reliability) |
+| Epic | A big feature in Jira. ProductPilot makes one Epic for each FR |
+| Story | A small task inside an Epic that one developer can finish |
+| Backlog | The list of all stories in the Jira project |
+| Sprint | A fixed period (14 days by default) in which the team finishes a set of stories |
+
+### 1. Problem statement
+
+This is the first page of the app. You only describe the problem; you do not write any requirements yourself.
+
+![Problem statement page](images/01-problem-statement.jpg)
+
+**What to do here**
+
+1. Enter a **Product title**. It also becomes the name of the Jira project.
+2. In **Problem statement**, write a few lines: who has the problem, what goes wrong today and what you need.
+   In this example, college clubs manage events on WhatsApp and Google Forms, and seats overflow.
+3. Click **Generate PRD** and wait 1 to 3 minutes.
+
+**What happens next:** the AI writes the PRD, saves it in MongoDB, and creates a Jira project with a board and Epics.
+
+The buttons at the top (Problem, PRD, Tech Stack, Stories, Team) open the five pages. The sidebar shows the
+**PRD ID** and **Tech Stack ID** of the current product. Save these IDs: paste them there later to open the same product again.
+
+### 2. PRD with its own Jira project
+
+When the PRD is ready, the PRD page first shows what was created in Jira.
+
+![PRD page with Jira project, board and Epics](images/02-prd-jira.jpg)
+
+**What you see**
+
+- **Jira project:** every product gets its own project, so different products never mix. Here its short key is `CERA`.
+- **Board name and Board ID:** the Jira board where the team will track the work.
+- **Sync status:** `completed` means the project and Epics were created in Jira.
+- **Open board in Jira:** opens the board directly.
+- **Epics:** each functional requirement became one Epic. For example, FR-1 Event Management is `CERA-1`. Click a key to open it in Jira.
+
+Scroll down on the same page to read the PRD itself: overview, goals, target users, success metrics and requirements.
+
+![Functional and non-functional requirements](images/03-prd-requirements.jpg)
+
+**What you see**
+
+- **Functional Requirements** are the features. **Priority** shows how important each one is: *Must Have* features are essential, *Should Have* features are important but can come later.
+- **Non-Functional Requirements** describe how well the product must work, such as usability, reliable email delivery and a layout that fits mobile screens.
+- **Status** separates what came from your problem statement (*Confirmed*) from what the AI suggests (*Proposed*). Check the proposed ones with your team.
+- **Out of scope, assumptions, open questions** opens a list of what is not included and what still needs an answer.
+
+You can also download the PRD as a PDF from this page. To continue, click **Generate Tech Stack**.
+
+### 3. Tech stack review
+
+The AI suggests a technology for each part of the product. Nothing is final until your team approves it.
+
+![Tech stack review](images/04-tech-stack-review.jpg)
+
+**What to do here**
+
+1. Read the suggestion for each part: frontend, backend, database, login, email and deployment.
+2. **Approve** it if your team agrees.
+3. **Reject** it if it does not suit your team, and write the reason, for example "team only knows Python".
+   The AI then plans the whole stack again around that reason, and any part that changed comes back for review.
+
+The screenshot shows the page after the review: **pending: 0 / 6** means all six parts are approved.
+Click **Go to Stories** to continue. Stories can only be generated after everything is approved.
+
+### 4. User stories, sprint and AI assignment
+
+On this page, click **Generate Stories**. The AI breaks each requirement into small stories and creates them in Jira.
+This takes 2 to 4 minutes.
+
+![Stories page with sprint status](images/05-stories-sprint.jpg)
+
+**What you see**
+
+- **Stories: 14** is the number of stories the AI wrote.
+- **Synced to Jira: 14 / 14** means every story was created in Jira. A lower first number means some are missing there.
+- **Epics: 4** is the number of Epics that contain these stories.
+- **Sprint** shows the sprint name and state. If it has not started yet, click **Create & start sprint with these stories**.
+- **AI Assignment Agent** suggests a developer for each story, based on skills and free capacity. You can preview and change the plan before you apply it.
+
+Add your developers on the **Team** page first (name, email, role, skills and capacity), because the agent chooses from that list.
+
+![Stories grouped by Epic with assignees](images/06-stories-by-epic.jpg)
+
+Further down, the stories are grouped by Epic. Each row shows the Jira key, story title, priority and
+assigned developer, for example `CERA-11 · Access admin dashboard · Must Have · Mehul Sharma`.
+Click a row to see the full story.
+
+The **TECH-NFR** Epic holds setup work that is shared by several features, such as setting up React, the
+backend API and the database.
+
+### 5. Result in Jira
+
+Everything from the app is now in Jira, and the team can work there as usual.
+
+![Jira backlog with Sprint 1](images/07-jira-backlog.jpg)
+
+**Backlog view:** `CERA Sprint 1` runs from 16 to 30 December and contains 14 work items. The coloured label
+beside each story shows its Epic, and the round icon on the right shows who it is assigned to.
+
+An empty icon means the story has no assignee in Jira. This happens when a team member has not been invited to the
+Jira site: the app still shows their name, but Jira cannot assign the story to them.
+
+![Jira board](images/08-jira-board.jpg)
+
+**Active sprint view:** each card is one story. Developers move a card from **To Do** to **In Progress** when they
+start and to **Done** when they finish. This sprint has just started, so all 14 cards are in To Do.
+The sprint report (step 7) calculates progress from these columns.
+
+### 6. Developer email notifications
+
+Developers do not need to keep checking Jira. While the backend is running, ProductPilot looks for new
+issues and comments every 2 minutes and emails the assigned developer.
+
+![New issue email](images/10-email-new-issue.jpg)
+
+**New issue email:** sent when an issue is created and assigned to a developer. It shows the issue key and title,
+and the description if the issue has one. **Open in Jira** opens the issue.
+
+![New comment email with the developer's reply](images/09-email-new-comment.jpg)
+
+**New comment email:** sent when someone comments on the developer's issue. The comment is inside the email, so the
+developer can answer with a normal **Reply**. In this example the question is "Should students get an email when a
+waitlist seat opens?" and the developer's reply is below it.
+
+The `PP-6BBE49` code in the subject tells ProductPilot which issue the reply belongs to. Do not remove it.
+
+![Email reply posted as a threaded Jira comment](images/11-jira-email-reply.jpg)
+
+**The reply in Jira:** ProductPilot reads the email reply and posts it directly under the original question, so the
+whole team can see the answer. It starts with "ProductPilot AI · email reply from ..." to show who sent it.
+
+If the developer does not respond within 24 hours, ProductPilot sends a reminder (at most 2). You can change both
+numbers in `.env`.
+
+### 7. Daily AI sprint report email
+
+The report tells the team how the sprint is going without opening Jira.
+
+<img src="images/12-sprint-report-email.jpg" alt="AI sprint report email" width="500">
+
+**How to read it, from top to bottom**
+
+- **Badge:** *On track* or *Behind plan*. It compares the finished work with what should be finished by today.
+  Here 0% is done but about 43% was expected, so the sprint is behind.
+- **Progress line:** stories done, stories in progress and days left.
+- **Summary and next step:** the AI explains the situation in simple words and suggests what to do first.
+- **What to do today:** the most important stories for each person, with the reason.
+- **Needs attention:** problems such as a person with too much work, a story that is stuck, or an unanswered question.
+- **Team:** finished stories and workload of each person. "23/20 pts" means 23 points of work for a capacity of 20.
+
+To receive it every day, set `SPRINT_REPORT_DAILY_TIME` in `.env`, for example `09:00`. It goes to every team member
+who has an email on the Team page.
+
+---
+
 ## How it works
 
 ```
@@ -48,55 +226,6 @@ Every PRD gets its own company-managed Jira project (key from the title, e.g.
 All Jira issues are also labelled `prd-<prd_id>`.
 
 A PRD and its full report can be downloaded as PDF.
-
----
-
-## Screenshots
-
-### 1. Problem statement
-Enter a product title and the problem. One click generates the PRD and the Jira project.
-
-![Problem statement page](images/01-problem-statement.jpg)
-
-### 2. PRD with its own Jira project
-Every PRD gets a new Jira project and board, with one Epic per functional requirement.
-
-![PRD page with Jira project, board and Epics](images/02-prd-jira.jpg)
-
-![Functional and non-functional requirements](images/03-prd-requirements.jpg)
-
-### 3. Tech stack review
-Approve or reject each component. A rejection comment makes the AI regenerate the whole stack.
-
-![Tech stack review](images/04-tech-stack-review.jpg)
-
-### 4. User stories, sprint and AI assignment
-Stories are synced to Jira, Sprint 1 is started, and the AI assigns stories by skills and capacity.
-
-![Stories page with sprint status](images/05-stories-sprint.jpg)
-
-![Stories grouped by Epic with assignees](images/06-stories-by-epic.jpg)
-
-### 5. Result in Jira
-
-![Jira backlog with Sprint 1](images/07-jira-backlog.jpg)
-
-![Jira board](images/08-jira-board.jpg)
-
-### 6. Developer email notifications
-A developer gets an email when an issue is assigned to them or someone comments on their issue.
-
-![New issue email](images/10-email-new-issue.jpg)
-
-![New comment email with the developer's reply](images/09-email-new-comment.jpg)
-
-The developer just replies to the email, and the reply appears in Jira as a threaded answer.
-
-![Email reply posted as a threaded Jira comment](images/11-jira-email-reply.jpg)
-
-### 7. Daily AI sprint report email
-
-<img src="images/12-sprint-report-email.jpg" alt="AI sprint report email" width="500">
 
 ---
 
@@ -172,8 +301,8 @@ MongoDB collections: `problem_statements`, `runs`, `prds`, `tech_stacks`, `stori
 ### 2. Get the code and install packages
 
 ```powershell
-git clone <repo-url>
-cd ai-product-manager-Backend-GenAI-Jira-Integration
+git clone https://github.com/Blackpanther63/ProductPilot-An-Ai-autonomous-product-manager.git
+cd ProductPilot-An-Ai-autonomous-product-manager
 uv sync
 ```
 
