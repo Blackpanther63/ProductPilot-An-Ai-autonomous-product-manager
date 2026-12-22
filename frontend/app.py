@@ -398,7 +398,7 @@ def page_prd():
     with col3:
         show_list("📈 Success metrics", content.get("success_metrics"))
 
-    st.subheader("Functional Requirements (har FR = ek Jira Epic)")
+    st.subheader("Functional Requirements (one Jira Epic per FR)")
     frs = content.get("functional_requirements", [])
     if frs:
         st.dataframe(
@@ -790,112 +790,6 @@ def show_assign_box(prd_id: str, stories: list):
         if b2.button("Cancel", key="assign_cancel"):
             st.session_state.pop("assign_plan_data", None)
             st.rerun()
-
-
-INTENT_BADGES = {
-    "question": "❓ Question",
-    "blocker": "🚧 Blocker",
-    "update": "📢 Update",
-    "thanks": "🙏 Thanks",
-    "answered": "✔️ Already answered",
-}
-
-
-def show_comment_box(prd_id: str):
-    """AI comment agent: reads Jira comments on this PRD's issues and drafts replies."""
-    with st.container(border=True):
-        st.markdown("#### 💬 AI Comment Agent")
-
-        code, settings = call_api("GET", "/agent/settings", timeout=15)
-        if code != 200:
-            st.caption("Update the backend (comment-agent files) to use the comment agent.")
-            return
-
-        mode = "posts replies to Jira automatically" if settings.get("auto_post") else "drafts replies, you approve before posting"
-        auto = (
-            f"Auto-scan every {settings['interval_min']} min."
-            if settings.get("interval_min")
-            else "Auto-scan is off (scan with the button)."
-        )
-        st.caption(
-            f"Reads new comments on this project's Jira issues and answers using the PRD, story and tech stack. "
-            f"Mode: {mode}. {auto}"
-        )
-
-        if st.button("🔎 Scan Jira comments now", key="comments_scan"):
-            with st.spinner("Reading Jira comments and writing replies... (Groq free tier, may take 1-2 min)"):
-                code, data = call_api("POST", f"/prds/{prd_id}/comments/scan", timeout=600)
-            if code == 200:
-                msg = (
-                    f"Checked {data['issues_checked']} recent issues · {data['new_comments']} new comments · "
-                    f"{data['drafts']} drafts · {data['posted']} posted · "
-                    f"{data['no_reply_needed']} need no reply"
-                )
-                if data.get("failed"):
-                    msg += f" · {data['failed']} failed"
-                go_to(flash=("success", msg + " ✅"))
-            else:
-                st.error(error_text(data))
-
-        code, data = call_api("GET", f"/prds/{prd_id}/comments", timeout=30)
-        if code != 200:
-            st.error(error_text(data))
-            return
-        records = data.get("comments", [])
-        drafts = [r for r in records if r["status"] in ("draft", "failed")]
-        history = [r for r in records if r["status"] not in ("draft", "failed")]
-
-        if not records:
-            st.info("No comments seen yet. Write a question as a comment on a story in Jira, then press Scan.")
-            return
-
-        if not drafts:
-            st.write("No replies waiting for approval.")
-
-        for r in drafts:
-            with st.container(border=True):
-                badge = INTENT_BADGES.get(r["intent"], r["intent"] or "")
-                st.markdown(
-                    f"{jira_link(r['issue_key'])} · {r['issue_summary']}  \n"
-                    f"**{r['author_name']}** · {badge}"
-                )
-                st.markdown("> " + r["text"].replace("\n", "\n> "))
-                if r["status"] == "failed":
-                    st.warning(r.get("error") or "Failed")
-                reply = st.text_area(
-                    "AI reply (you can edit)", r.get("reply_text") or "", key=f"reply_{r['id']}", height=110,
-                )
-                c1, c2, c3 = st.columns(3)
-                if c1.button("📤 Post to Jira", key=f"post_{r['id']}", type="primary"):
-                    code, res = call_api("POST", f"/comments/{r['id']}/post", {"reply_text": reply}, timeout=60)
-                    if code == 200:
-                        go_to(flash=("success", f"Reply posted on {r['issue_key']} ✅"))
-                    else:
-                        st.error(error_text(res))
-                if c2.button("🙈 Ignore", key=f"ignore_{r['id']}"):
-                    code, res = call_api("POST", f"/comments/{r['id']}/ignore", timeout=30)
-                    if code == 200:
-                        go_to(flash=("info", "Marked as no reply needed."))
-                    else:
-                        st.error(error_text(res))
-                if c3.button("🔄 New AI reply", key=f"regen_{r['id']}"):
-                    with st.spinner("Asking Groq again..."):
-                        code, res = call_api("POST", f"/comments/{r['id']}/regenerate", timeout=300)
-                    if code == 200:
-                        go_to(flash=("success", "New reply drafted."))
-                    else:
-                        st.error(error_text(res))
-
-        if history:
-            with st.expander(f"History ({len(history)})"):
-                for r in history:
-                    status = "✅ replied" if r["status"] == "posted" else "⚪ no reply"
-                    st.markdown(
-                        f"{jira_link(r['issue_key'])} · **{r['author_name']}**: {r['text'][:150]}  \n"
-                        f"{status} · {INTENT_BADGES.get(r['intent'], r['intent'] or '')}"
-                    )
-                    if r["status"] == "posted" and r.get("reply_text"):
-                        st.caption(f"🤖 {r['reply_text'][:300]}")
 
 
 def assign_message(data: dict) -> str:

@@ -3,7 +3,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from mongoengine import disconnect
 
-from app.api import tech_stacks
 from app.api.documents import router as documents_router
 from app.api.insights import router as insights_router
 from app.db.mongo import connect_to_mongo, ping_mongo
@@ -11,8 +10,6 @@ from app.api.prds import router as prds_router
 from app.api.tech_stacks import router as tech_stacks_router
 from app.api.stories import router as stories_router
 from app.api.team import router as team_router
-from app.api.agent import router as agent_router
-from app.services.comment_agent_service import start_background_scanner
 from app.api.reports import router as reports_router
 from app.services.sprint_report_service import start_daily_scheduler
 from app.api.notify import router as notify_router
@@ -22,9 +19,6 @@ from app.services.notification_service import start_notifier
 async def lifespan(app: FastAPI):
     connect_to_mongo()
     ping_mongo()
-
-    # AI comment agent: auto-scan Jira comments (only if COMMENT_AGENT_INTERVAL_MIN > 0)
-    start_background_scanner()
 
     # AI sprint report: daily email (only if SPRINT_REPORT_DAILY_TIME is set)
     start_daily_scheduler()
@@ -74,8 +68,6 @@ app.include_router(tech_stacks_router)
 app.include_router(stories_router)
 
 app.include_router(team_router)
-
-app.include_router(agent_router)
 
 app.include_router(reports_router)
 
