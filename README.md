@@ -87,7 +87,51 @@ sprint, AI assignment and sprint report.
 For a written explanation of each step, see the walkthrough below.
 
 ---
+## How to use the app (step by step)
 
+**Step 1: Open the app.**
+Open the live link, type the password and click **Log in**. If the page does not load at once, wait a minute:
+the free server is waking up.
+
+**Step 2: Add your team.**
+Open the **Team** page and click **Add team member**. Enter the name, email, role, skills and capacity, then click
+**Add member**. The AI uses this list to assign the work. You can skip this step if the team is already there.
+
+**Step 3: Describe the problem.**
+Open the **Problem** page. Enter a product title and explain the problem in a few lines: who has it, what goes wrong
+today and what you need. Click **Generate PRD** and wait 1 to 3 minutes.
+
+**Step 4: Read the PRD.**
+The **PRD** page shows the goals, target users and requirements. It also shows the new Jira project with a link to
+its board. You can download the PRD as a PDF. Then click **Generate Tech Stack**.
+
+**Step 5: Review the tech stack.**
+Choose **Approve** or **Reject** for each part. If you reject one, write the reason, and the AI plans the stack again.
+When everything is approved, click **Go to Stories**.
+
+**Step 6: Generate the stories.**
+Click **Generate Stories** and wait 2 to 4 minutes. The AI writes the user stories and adds them to Jira under
+their Epics.
+
+**Step 7: Start the sprint.**
+On the same page, click **Create & start sprint with these stories**. If the sprint already shows as active,
+nothing more is needed.
+
+**Step 8: Assign the work.**
+In the **AI Assignment Agent** box, preview who gets which story, change it if needed, and apply it. A developer
+must be a member of the Jira site to be assigned there.
+
+**Step 9: Work in Jira.**
+Click **Open board in Jira** and move the stories from **To Do** to **Done** as the work progresses. You need
+access to the Jira site to open the board.
+
+**Tip:** copy the **PRD ID** and **Tech Stack ID** from the sidebar. Paste them there later to open the same product
+again. To begin another product, click **Start new product**.
+
+**Please note:** keep the page open while the AI is working. Every new PRD creates a real Jira project, so use the
+example PRD ID above if you only want to look around.
+
+---
 ## How it works
 
 ### Complete system
